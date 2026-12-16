@@ -224,10 +224,8 @@ body.inframe .demo{display:none}body.inframe .app{min-height:100%}
 <body>
 <div class="demo" role="region" aria-label="Thanh điều khiển demo">
   <b>Demo<span class="hide-m"> Task Tracker Pro bản web</span></b><span class="hide-m">Dữ liệu minh hoạ</span>
-  <div class="seg" role="group" aria-label="Chọn phương án">
-    <button data-plan="1" aria-pressed="true">PA1 · Bản web</button><button data-plan="2" aria-pressed="false">PA2 · Thêm app điện thoại, báo cáo</button>
-  </div>
-  <button class="lnk" id="phoneBtn" hidden>Xem trên điện thoại</button>
+  
+  <button class="lnk" id="phoneBtn">Xem trên điện thoại</button>
   <span class="sp"></span>
   <button class="lnk" id="resetBtn">Làm mới dữ liệu</button>
   <span class="hide-m">FwdLab</span>
@@ -272,7 +270,7 @@ body.inframe .demo{display:none}body.inframe .app{min-height:100%}
 <script>
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KEY='ttp-demo-v1';
+const KEY='ttp-demo-v2';
 const INFRAME=new URLSearchParams(location.search).has('m');
 if(INFRAME)document.body.classList.add('inframe');
 /* ---------- dates ---------- */
@@ -333,7 +331,7 @@ function seed(){
   return{users,tasks,plan:1,logged:INFRAME,set:{mail:true,tg:true,zalo:true,push:true,remind:'07:00',weekly:true},nid:id,log:[]};
 }
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!S.tasks)S=seed();
+if(!S||!S.tasks)S=seed();S.plan=2;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 if(INFRAME){S.logged=true;S.plan=2}
 const U=id=>S.users.find(u=>u.id===id)||{n:'?',d:'kd'};
@@ -614,8 +612,8 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#side')===null&&$('#side').classList.contains('on')&&!e.target.closest('[data-menu]'))$('#side').classList.remove('on');
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#phone').classList.contains('on'))return closePhone();if(openId)closeT();$('#pop').classList.remove('on');$('#side').classList.remove('on')}});
-$$('.seg button').forEach(b=>b.onclick=()=>{S.plan=+b.dataset.plan;save();render();toast(S.plan>1?'PA2: thêm Báo cáo, Quy trình mẫu và app điện thoại':'PA1: bản web đầy đủ chức năng hiện có')});
-$('#resetBtn').onclick=()=>{const p=S.plan;S=seed();S.plan=p;S.logged=true;save();render();toast('Đã làm mới dữ liệu mẫu')};
+
+$('#resetBtn').onclick=()=>{S=seed();S.plan=2;S.logged=true;save();render();toast('Đã làm mới dữ liệu mẫu')};
 $('#main').addEventListener('scroll',()=>$('#top').classList.toggle('sc',$('#main').scrollTop>4));
 addEventListener('scroll',()=>$('#top').classList.toggle('sc',scrollY>4));
 function openPhone(){if(innerWidth<860){toast('Anh chị đang xem trên điện thoại rồi. Thử thanh dưới cùng.');return}$('#pfr').src=location.pathname+'?m=1#today';$('#phone').classList.add('on');$('#phoneClose').focus()}
